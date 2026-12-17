@@ -117,7 +117,9 @@ function init(){
  $('chart').onpointerdown=e=>{jump(point(e))};
  $('chart').onpointerleave=()=>tooltip(-1);
  new ResizeObserver(()=>{chart();inspect()}).observe($('chart').parentElement);
- chart();render(last);if(location.hash==="#actions")requestAnimationFrame(()=>$("actions").scrollIntoView())
+ const target=Number(new URLSearchParams(location.search).get('steps'))||Infinity;
+ const initial=Number.isFinite(target)?steps.reduce((best,v,i)=>Math.abs(v-target)<Math.abs(steps[best]-target)?i:best,last):last;
+ chart();render(initial);if(location.hash==="#actions")requestAnimationFrame(()=>$("actions").scrollIntoView())
 }
 function stop(){clearInterval(timer);timer=null;$('play').textContent='▶ 回放'}
 function jump(i){stop();tooltip(-1);render(Math.max(0,Math.min(i,last)))}
