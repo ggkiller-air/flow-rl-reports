@@ -41,36 +41,67 @@ table{width:100%;border-collapse:collapse;font-size:13px;text-align:left;white-s
 .pairvalue em{flex:1}.pairvalue i{max-width:100%;min-width:1px}.rowname{font-size:11.5px}
 @media(max-width:1170px){.rowname{font-size:11px}}
 @media(max-width:680px){.selects select{max-width:calc(50% - 5px)}#heat .axis{font-size:10px}}
+.up{color:var(--up)}.down{color:#ac4f17}
+.balance{text-align:center;width:25%;min-width:110px}.duo{display:flex;align-items:center;justify-content:space-between;font-size:12px;gap:6px;font-weight:600}
+.track{background:var(--down);border-radius:6px;height:6px;overflow:hidden;margin-top:3px}.track i{display:block;height:100%;background:var(--up)}
+#config td{padding-top:6px;padding-bottom:6px}.matrix .sub+.sub{margin-top:6px}.matrix .filters{gap:6px;flex-wrap:wrap}#scope{font-size:12px;padding:5px 8px}.compact{display:none}
+#entropy{display:grid;grid-template-columns:1fr 1.06fr;align-items:center;gap:28px;margin-top:16px;scroll-margin-top:8px}
+#entropy p{margin:7px 0 10px;line-height:1.75;color:var(--grey);font-size:13px}
+#binary{display:block;width:100%;max-height:218px;touch-action:pan-y;cursor:crosshair}
+#entRange{width:100%;margin:9px 0 0;accent-color:var(--teal);cursor:pointer}
+#demo .duo{font-size:14px}#demo .track{height:9px;margin-top:7px}
+#benchmarks{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 12px}#benchmarks button{font-size:12px;display:grid;gap:2px;flex:1;padding:5px;line-height:1.4}#benchmarks button span{font-weight:400;font-size:11px}
+#benchmarks button.active{background:var(--mint);color:#0a6158;border-color:#57a99b}
+.scale em{font-style:normal;display:inline-grid;place-items:center;width:155px;font-weight:600;font-size:11px;color:var(--ink);padding:3px 0;border-radius:5px}
+#readout .duo{font-size:13px;gap:12px}#readout .balance{min-width:194px}#readout a{font-size:12px}
+#guide{font-size:13px;color:var(--ink);padding:9px 12px;background:#f2f7f8;border-radius:8px;margin-top:10px}
+#guide button{font-size:12px;padding:3px 8px;margin:3px}
+@media(max-width:1250px){.matrix td,.matrix th{font-size:12px}.balance{min-width:93px}.duo{font-size:11px}#config .rate{display:none}}
+@media(max-width:1000px){#entropy{grid-template-columns:1fr;gap:10px}#binary{max-height:205px}.balance{width:28%}}
+@media(max-width:610px){#config .wide{display:none}#config .compact{display:table-cell}#config .compact small{display:block;font-size:10px}#config td,#config th{font-size:11px;text-align:left;padding:6px 2px}#config .num{text-align:right}#config .balance{min-width:82px;text-align:center}#config .duo{font-size:10px;gap:2px}#benchmarks button{min-width:25%}#benchmarks{display:grid;grid-template-columns:repeat(3,1fr)}.matrix .filters{width:100%;justify-content:space-between}#entropy{margin-top:12px}.scale em{width:110px}#demo .duo{font-size:13px}#readout .balance{width:100%}#readout{gap:8px 14px}#entropy p{font-size:12px}#guide{font-size:12px}}
+@media(max-width:510px){header .brand span{display:none}header .nav{gap:8px}header .brand{font-size:12px}header .brand svg{width:22px;height:22px}}@media(max-width:380px){header .brand svg{display:none}}
 </style>
 </head>
 <body>
 <header><main class="row"><div class="brand"><svg width="34" height="34" viewBox="0 0 36 36"><rect width="36" height="36" fill="#142d40"/><path d="M7 6H29M7 30H29" stroke="#7cdbca" stroke-width="2.5" stroke-linecap="round"/><path d="M18 18 Q29 17 26 7 M18 18 Q8 19 10 29" stroke="#fff" stroke-width="1.7" fill="none"/><circle cx="18" cy="18" r="3.2" fill="#f7b87d"/></svg>GridWorld <span>/ Flow RL</span></div>
-<nav class="nav"><a href="#results">九组总览</a><a href="replay.html">单点回放 ↗</a><a class="method" href="#method">实验说明</a><button id="csv" class="btn">导出 CSV ↓</button></nav></main></header>
+<nav class="nav"><a href="#results">九组总览</a><a href="#entropy">熵与比例</a><a href="#map">热图</a><a href="replay.html">单点回放 ↗</a><button id="csv" class="btn">导出 CSV ↓</button></nav></main></header>
 <main id="results">
 <div class="row title"><div><h1>保留两个终点，能否减少左右摆动？</h1><p class="sub">双终点 GridWorld　·　中线 25 个起点　·　最终每点 1,000 局　·　各起点的目标熵等权平均</p></div>
 <div class="meta"><b></b> 9 组成功率均为 100%　 /　200 万步　 /　Seed 42</div></div>
 <div class="split">
 <section class="graph">
-<div class="row head"><h2 id="plotTitle">多样性与摆动</h2><div class="seg" id="modes"><button data-mode="scatter" class="active">最终表现</button><button data-mode="goal_bits">目标熵趋势</button><button data-mode="x_flips">反转趋势</button></div></div>
+<div class="row head"><h2 id="plotTitle">多样性与摆动</h2><div class="seg" id="modes"><button data-mode="scatter" class="active">最终表现</button><button data-mode="goal_bits">目标熵趋势</button><button data-mode="p_up">上方占比</button><button data-mode="x_flips">反转趋势</button></div></div>
 <div class="sub" id="plotDesc"></div>
 <div id="plot"><svg id="graph" role="img" aria-label="各组目标熵与水平反转次数比较"></svg><div id="tip" hidden></div></div>
 <div class="flex" id="legend"></div><p id="finding" class="insight"></p>
 </section>
-<section class="matrix"><div class="row head"><h2>A–I 实验配置与结果</h2><select aria-label="结果排序" id="sort"><option value="id">按组别</option><option value="goal_bits">目标熵从高到低</option><option value="x_flips">反转从少到多</option></select></div>
-<table id="config"><thead><tr><th>组别</th><th class="rate">比率</th><th>更新</th><th>熵正则</th><th>系数</th><th>目标熵 ↑</th><th>反转/局 ↓</th></tr></thead><tbody id="resultRows"></tbody></table>
+<section class="matrix"><div class="row head"><h2>九组最终表现</h2><div class="flex filters"><select id="scope" aria-label="结果表起点"><option value="all">25 个起点汇总</option></select><select aria-label="结果排序" id="sort"><option value="id">按组别</option><option value="goal_bits">目标熵从高到低</option><option value="p_up">上方占比从高到低</option><option value="x_flips">反转从少到多</option></select></div></div>
+<table id="config"><thead><tr><th>组别</th><th class="rate">比率</th><th class="wide">更新</th><th class="wide">熵正则</th><th class="wide">系数</th><th class="compact">更新及正则</th><th class="balance"><span class="up">↑ 上方</span> / <span class="down">↓ 下方</span></th><th>目标熵</th><th>反转/局</th></tr></thead><tbody id="resultRows"></tbody></table>
+<p class="sub" id="scopeNote"></p>
 <p class="sub">A 是原版 FPO，先平均再计算比率。B–I 按样本计算比率。Clip 为 PPO 裁剪，ASPO 对负优势采用 SPO。目标熵单位为 bit，最高为 1。</p>
 </section></div>
 <section id="compare">
 <div class="row"><div class="compareTitle"><h2>两组对照</h2><div class="flex" id="shortcuts"></div></div><a class="btn primary" id="watch" href="replay.html#actions">查看轨迹和动作分布 ↗</a></div>
 <div id="versus"><div class="selects"><select id="first" aria-label="第一组"></select><select id="second" aria-label="第二组"></select></div></div>
 </section>
+<section id="entropy">
+<div><h2>目标熵有多高，才算接近五五开？</h2>
+<p>固定一个起点，70% 到上方、30% 到下方，目标熵已有 <b>0.881 bit</b>。上下互换，熵完全相同。选一个比例或拖动滑块试试。</p>
+<div id="benchmarks"></div>
+<div id="demo"></div>
+<input type="range" min="0" max="1000" value="700" id="entRange" aria-label="到达上方的比例，千分数">
+<div class="row sub"><span>全到下方</span><span>上下各半</span><span>全到上方</span></div></div>
+<div><svg id="binary" role="img" aria-label="二元目标熵随上方终点比例的变化" viewBox="0 0 500 208"></svg>
+<p class="sub">这里展示单个起点。总表把 25 个起点的熵分别算完再平均，不能用汇总的上下比例反推平均熵。</p></div>
+</section>
 <section id="map">
 <div class="row maptitle"><div><h2>换个起点，策略还会选两个目标吗？</h2><p id="mapdesc" class="sub"></p></div>
 <div class="seg" id="mapModes"><button data-m="p_up" class="active">到达上方概率 (%)</button><button data-m="goal_bits">目标熵</button><button data-m="x_flips">左右反转</button></div></div>
+<div id="guide">每行是一组策略，每列是一个起点 (x, 12)。<b>横看</b>同一策略换位置后的差异，<b>竖看</b>同一位置不同策略的表现。<br>试试 A 组的三个起点 <button data-jump="0">最左 x=0</button><button data-jump="17">原评估点 x=17</button><button data-jump="24">最右 x=24</button></div>
 <div class="range"><output id="time"></output><input id="timebar" type="range" min="0" max="19" value="19" aria-label="中线评估时间点"><button id="final">最终模型</button></div>
 <div class="row" id="mapControls"><small id="count"></small><div class="scale" id="mapLegend"></div></div>
 <div id="heat"></div><div id="readout" aria-live="polite"></div>
-<p class="sub" style="margin-top:10px">列为中线起点 (x, 12) 的横坐标。点击色块可查看该点的实际局数。滑块只控制这张图，上方结果表始终显示最终模型。</p>
+<p class="sub" style="margin-top:10px">点击色块看实际局数，或在上方选一个示例。滑块只控制这张图，上方结果表始终显示最终模型。</p>
 </section>
 <details id="method"><summary>怎样读这组实验？查看训练方法、指标与限制</summary>
 <p><b>训练设置。</b>每组从头训练约 200 万环境步，训练种子 42，评估种子 12345。训练起点从 525 个非终点格子均匀采样。抵达任一目标获得 20 分，其他位置为 0 分。全部方法共用网络结构、50 组流匹配样本和对数比率截断。只有一个训练种子，结果仍需要多种子复核。</p>
@@ -109,12 +140,40 @@ const combos=[['FI','动作 / 目标'],['HI','目标熵强弱'],['DH','弱正则
 function setActive(id,data,v){for(const b of $(id).querySelectorAll('button')){
  const yes=b.dataset[data]===v;b.classList.toggle('active',yes);b.setAttribute('aria-pressed',yes)
 }}
+function splitBar(p,extra='',counts=''){
+ const up=percent(p),down=percent(1-p);
+ return '<div class="duo"><span class="up">'+(counts?'上 '+counts.up+' · ':'')+up+'</span>'+extra+
+ '<span class="down">'+(counts?'下 '+counts.down+' · ':'')+down+'</span></div><div class="track"><i style="width:'+100*p+'%"></i></div>'
+}
+function bits(p){return p<=0||p>=1?0:-p*Math.log2(p)-(1-p)*Math.log2(1-p)}
+function demo(p){
+ p=Math.round(Math.min(1,Math.max(0,p))*1000)/1000;
+ $('entRange').value=Math.round(1000*p);
+ $('entRange').setAttribute('aria-valuetext','上方 '+percent(p)+'，下方 '+percent(1-p));
+ $('demo').innerHTML=splitBar(p,'<strong>'+bits(p).toFixed(3)+' bit</strong>').replace('class="up">','class="up">上方 ').replace('class="down">','class="down">下方 ');
+ setActive('benchmarks','value',String(p));
+ const X=v=>43+432*v,Y=h=>163-132*h,x=X(p),y=Y(bits(p));
+ const text=(a,b,v,anchor='middle')=>'<text x="'+a+'" y="'+b+'" text-anchor="'+anchor+'" fill="#455e71" font-size="13">'+v+'</text>';
+ let html=text(8,16,'目标熵 · bit','start')+text(260,205,'到达上方的比例');
+ for(const v of [0,.25,.5,.75,1]){
+  html+='<path d="M43 '+Y(v)+'H475 M'+X(v)+' 31V163" stroke="#dae4e8" stroke-dasharray="3 3"/>'+text(35,Y(v)+4,v,'end')+text(X(v),181,percent(v));
+ }
+ const path=Array.from({length:201},(_,j)=>X(j/200)+','+Y(bits(j/200))).join(' ');
+ html+='<polyline points="'+path+'" stroke="#087b79" stroke-width="3" fill="none"/>'+
+ '<path d="M43 '+y+'H'+Math.max(x,X(1-p))+' M'+x+' '+y+'V163" fill="none" stroke="#142d40" stroke-dasharray="4 3"/><circle cx="'+x+'" cy="'+y+'" r="6.5" fill="#142d40" stroke="white" stroke-width="2"/>';
+ const mirror=X(1-p);
+ if(Math.abs(x-mirror)>13)html+='<circle cx="'+mirror+'" cy="'+y+'" r="5" fill="white" stroke="#087b79" stroke-width="2"/>';
+ $('binary').innerHTML=html
+}
 function config(){
  const k=$('sort').value;
- const sorted=arms.slice().sort((a,b)=>k==='id'?a.id.localeCompare(b.id):(k==='goal_bits'?-1:1)*(a.final[k]-b.final[k]));
+ const scope=$('scope').value,record=a=>scope==='all'?a.final:a.final.rows[Number(scope)];
+ $('scopeNote').innerHTML=scope==='all'?'每组共 25,000 局。条形图显示全部局的上、下比例，目标熵为 25 个起点的平均值。<a href="#entropy">看比例和熵的关系 ↓</a>':'此表仅看 ('+scope+', 12) 的 1,000 局。其余图表仍按各自标注的范围统计。';
+ const sorted=arms.slice().sort((a,b)=>k==='id'?a.id.localeCompare(b.id):(k==='x_flips'?1:-1)*(record(a)[k]-record(b)[k]));
  $('resultRows').innerHTML=sorted.map(a=>{
- const f=a.final,color=a.coef?(a.regularizer==='目标熵'?'#10784d':'#3779c0'):'#a5b4bc';
- return '<tr class="'+(selected.includes(a.id)?'sel':'')+'" data-id="'+a.id+'"><td>'+chip(a)+'</td><td class="rate">'+(a.perSample?'逐样本':'逐动作')+'</td><td>'+update(a)+'</td><td><span class="badge"><i class="dot" style="--c:'+color+'"></i>'+a.regularizer+'</span></td><td>'+(a.coef||'0')+'</td><td class="num">'+fixed(f.goal_bits)+'</td><td class="num">'+fixed(f.x_flips)+'</td></tr>'
+ const f=record(a),color=a.coef?(a.regularizer==='目标熵'?'#10784d':'#3779c0'):'#a5b4bc';
+ const count=scope==='all'?25000:1000,up=Math.round(count*f.p_up);
+ return '<tr class="'+(selected.includes(a.id)?'sel':'')+'" data-id="'+a.id+'"><td>'+chip(a)+'</td><td class="rate">'+(a.perSample?'逐样本':'逐动作')+'</td><td class="wide">'+update(a)+'</td><td class="wide"><span class="badge"><i class="dot" style="--c:'+color+'"></i>'+a.regularizer+'</span></td><td class="wide">'+a.coef+'</td><td class="compact">'+update(a)+'<small>'+(a.coef?a.regularizer+' '+a.coef:'无正则')+'</small></td><td class="balance" title="上方 '+up+' 局，下方 '+(count-up)+' 局">'+splitBar(f.p_up)+'</td><td class="num">'+fixed(f.goal_bits)+'</td><td class="num">'+fixed(f.x_flips)+'</td></tr>'
  }).join('')
 }
 function compare(){
@@ -148,18 +207,18 @@ function highlight(id){
 function plot(){
  const svg=$('graph'),W=svg.clientWidth,H=svg.clientHeight,scatter=mode==='scatter';
  if(W<90)return;
- $('plotTitle').textContent=scatter?'多样性与左右摆动':mode==='goal_bits'?'目标熵随训练变化':'左右反转随训练变化';
+ $('plotTitle').textContent=scatter?'多样性与左右摆动':mode==='goal_bits'?'目标熵随训练变化':mode==='p_up'?'到达上方的比例':'左右反转随训练变化';
  $('plotDesc').textContent=scatter?'越靠左上，终点分配越均衡，左右反转越少。双圈标出当前对照组。':'每条线是 25 个起点的平均值。点击下方字母可筛选组别。';
  setActive('modes','mode',mode);
  const L=40,R=W-21,T=31,B=H-39,top=mode==='x_flips'?4.5:1;
  const x=v=>L+(R-L)*(scatter ? .04+.96*v/4.5 : (v-80000)/1960000);
  const y=v=>B-(B-T)*v/top;
  const txt=(X,Y,s,anchor='middle',size=11,color='#5a7182')=>'<text x="'+X+'" y="'+Y+'" text-anchor="'+anchor+'" font-size="'+size+'" fill="'+color+'">'+s+'</text>';
- let s=txt(1,13,mode==='x_flips'?'反转次数 / 局':'目标熵 · bit','start',12);
+ let s=txt(1,13,mode==='x_flips'?'反转次数 / 局':mode==='p_up'?'上方占比':'目标熵 · bit','start',12);
  if(scatter)s+=txt(R,13,'↖  高目标熵 · 少反转','end',11,'#08766d');
- const ticks=top===1?[0,.2,.4,.6,.8,1]:[0,1,2,3,4];
+ const ticks=mode==='p_up'?[0,.25,.5,.75,1]:top===1?[0,.2,.4,.6,.8,1]:[0,1,2,3,4];
  for(const t of ticks){
- s+='<path d="M'+L+' '+y(t)+'H'+R+'" stroke="#dbe4e9" stroke-dasharray="'+(t?'4 4':'none')+'"/>'+txt(L-9,y(t)+4,t,'end')
+ s+='<path d="M'+L+' '+y(t)+'H'+R+'" stroke="'+(t===.5?'#668699':'#dbe4e9')+'" stroke-dasharray="'+(t?'4 4':'none')+'"/>'+txt(L-6,y(t)+4,mode==='p_up'?percent(t):t,'end')
  }
  const xs=scatter?[0,1,2,3,4]:[1,5,10,15,20];
  for(const v of xs){
@@ -194,7 +253,7 @@ function hideTip(){$('tip').hidden=true;highlight(null)}
 function tip(e){
  const g=e.target.closest('[data-arm]');if(!g){hideTip();return}
  const a=index[g.dataset.arm],r=a.points[+g.dataset.t],t=$('tip'),box=$('plot').getBoundingClientRect(),pt=g.getBoundingClientRect();
- t.innerHTML='<b>'+a.id+'　'+name(a)+'</b><br>'+r.steps.toLocaleString()+' 步<br>目标熵 '+fixed(r.goal_bits)+' bit<br>左右反转 '+fixed(r.x_flips)+' 次 / 局';
+ t.innerHTML='<b>'+a.id+'　'+name(a)+'</b><br>'+r.steps.toLocaleString()+' 步<br>上 '+percent(r.p_up)+'　下 '+percent(1-r.p_up)+'<br>平均目标熵 '+fixed(r.goal_bits)+' bit<br>左右反转 '+fixed(r.x_flips)+' 次 / 局';
  t.hidden=false;t.style.left=Math.max(0,Math.min(pt.right-box.left+5,box.width-t.offsetWidth-1))+'px';
  t.style.top=Math.max(0,Math.min(pt.bottom-box.top+4,box.height-t.offsetHeight))+'px';highlight(a.id)
 }
@@ -212,9 +271,9 @@ function heat(){
  $('time').textContent='约 '+Math.round(obj.steps/10000)+' 万步';
  $('count').textContent='每个起点 '+obj.rows[0].episodes.toLocaleString()+' 局　·　'+(frame===19?'最终模型':'训练中间快照');
  const prob=mapKey==='p_up',flip=mapKey==='x_flips';
- $('mapdesc').textContent=prob?'橙色偏向下方，青色偏向上方。越接近白色，上下越均衡。':flip?'颜色越深，每局左右反转次数越多。':'颜色越深，同一起点的两个目标选择越均衡。';
+ $('mapdesc').textContent=prob?'橙色偏下，青色偏上，白色接近五五开。数字 65.1 代表上方 65.1%、下方 34.9%。':flip?'颜色越深，每局左右反转次数越多，单位为次。':'绿色越深，两个目标越均衡。方向请看选中格子的上下比例。';
  const scale=prob?'#bf4c11,#f1f5f6,#00676d':'#f1f5f6,'+(flip?'#8f405e':'#126553');
- $('mapLegend').innerHTML=(prob?'下 100%':'0')+'<i style="background:linear-gradient(90deg,'+scale+')"></i>'+(prob?'上 100%':flip?'≥5 次':'1 bit');
+ $('mapLegend').innerHTML=prob?'全到下方<em style="background:linear-gradient(90deg,#bf4c11,#f1f5f6 50%,#00676d)">各 50%</em>全到上方':'0<i style="background:linear-gradient(90deg,'+scale+')"></i>'+(flip?'≥5 次':'1 bit');
  let html='<div class="axis">x</div>'+obj.rows.map(r=>'<div class="axis '+(r.x%4?'minor':'')+'">'+r.x+'</div>').join('')+'<div class="axis">均值</div>';
  for(const a of arms){
  const r=a.points[frame];
@@ -224,7 +283,7 @@ function heat(){
  const text=prob?+(100*v).toFixed(1):fixed(v,flip?1:2);
  html+='<button data-a="'+a.id+'" data-x="'+row.x+'" aria-label="'+a.id+' 组 x='+row.x+' '+display(v)+'" style="--fill:'+c+';--fg:'+(intensity>.64?'white':'#132e40')+'"><span class="cellval">'+text+'</span></button>'
  }
- html+='<span class="mean">'+(prob?Math.round(100*r[mapKey])+'%':fixed(r[mapKey],2))+'</span>'
+ html+='<span class="mean">'+(prob?percent(r[mapKey]):fixed(r[mapKey],2))+'</span>'
  }
  h.innerHTML=html;readCell()
 }
@@ -232,7 +291,8 @@ function readCell(){
  const a=index[cell[0]],p=a.points[frame],r=p.rows[cell[1]];
  const prev=$('heat').querySelector('.pick');if(prev)prev.classList.remove('pick');
  $('heat').querySelector('[data-a="'+a.id+'"][data-x="'+r.x+'"]').classList.add('pick');
- $('readout').innerHTML='<span class="flex">'+chip(a)+'<b>'+name(a)+'</b></span><span>起点 ('+r.x+', 12)</span><span style="color:var(--up)">上 '+r.up+'</span><span style="color:#ad501d">下 '+r.down+'</span><span>超时 '+r.timeout+'</span><span>目标熵 <b>'+fixed(r.goal_bits)+'</b> bit</span><span>反转 <b>'+fixed(r.x_flips)+'</b> 次 / 局</span><span>平均 '+fixed(r.mean_steps,2)+' 步</span>'
+ $('readout').innerHTML='<span class="flex">'+chip(a)+'<b>'+name(a)+'</b></span><span>起点 ('+r.x+', 12)</span><div class="balance">'+splitBar(r.p_up,'',r)+'</div><span>超时 '+r.timeout+'</span><span>目标熵 <b>'+fixed(r.goal_bits)+'</b> bit</span><span>反转 <b>'+fixed(r.x_flips)+'</b> 次 / 局</span><span>平均 '+fixed(r.mean_steps,2)+' 步</span><a href="#entropy" id="locate">在熵曲线上看 ↗</a>';
+ $('locate').onclick=()=>demo(r.p_up);
 }
 function download(){
  const lines=[['group','ratio','update','regularizer','coef','seed','steps',...fields].join(',')];
@@ -240,6 +300,23 @@ function download(){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='gridworld-A-I-midline.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
 function init(){
+ for(let x=0;x<25;x++)$('scope').add(new Option('起点 ('+x+', 12)',String(x)));
+ $('scope').onchange=config;
+ $('benchmarks').innerHTML=[.5,.6,.7,.8,.9,1].map(p=>'<button data-value="'+p+'">'+Math.round(100*p)+' / '+Math.round(100*(1-p))+'<span>'+fixed(bits(p))+' bit</span></button>').join('');
+ $('benchmarks').onclick=e=>{const b=e.target.closest('button');if(b)demo(+b.dataset.value)};
+ $('entRange').oninput=e=>demo(+e.target.value/1000);
+ function setFromGraph(e){
+  const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform($('binary').getScreenCTM().inverse());
+  demo((pt.x-43)/432)
+ }
+ $('binary').onpointerdown=setFromGraph;
+ $('binary').onpointermove=e=>{if(e.buttons===1)setFromGraph(e)};
+ demo(.7);
+ $('guide').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  cell=['A',Number(b.dataset.jump)];frame=19;$('timebar').value=19;mapKey='p_up';heat();
+  $('readout').scrollIntoView({block:'nearest'})
+ };
  $('csv').onclick=download;
  $('sort').onchange=config;
  $('modes').onclick=e=>{if(e.target.dataset.mode){mode=e.target.dataset.mode;plot()}};

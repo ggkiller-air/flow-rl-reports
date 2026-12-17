@@ -29,6 +29,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;font
 @media(max-width:1240px){.topgrid{grid-template-columns:1fr 1fr}.tablecard .group{font-size:12px}}
 @media(max-width:1070px){.topgrid{grid-template-columns:1fr}}
 @media(max-width:560px){.tablecard .optional{display:none}.tablecard .group{font-size:11px;white-space:normal;line-height:1.4}.tablecard .letter{flex-shrink:0}.bars{min-width:71px;width:27%}.tablecard td{padding-left:1px;padding-right:1px}.mark{display:none}header .flex{gap:5px}.eyebrow{font-size:9px}h1{font-size:18px}header .jump{font-size:12px}.jump.optional{display:none}}
+.goalshare{padding-top:12px;margin-top:12px;border-top:1px solid var(--line);font-size:13px;font-weight:600}.goalshare a{color:#116d73;font-size:12px}.goalshare+.figfoot{padding-top:6px;border-top:none;margin-top:0}
 </style>
 </head><body><main>
 <header><div class="flex"><div class="mark"><svg width="32" height="32" viewBox="0 0 32 32"><path d="M4 4H28M4 28H28" stroke="#8edfd8" stroke-width="3" stroke-linecap="round"/><path d="M16 16 Q26 15 24 6 M16 16 Q6 17 8 26" stroke="#fff" stroke-width="1.9" fill="none"/><circle cx="16" cy="16" r="3.4" fill="#feae6c"/></svg></div>
@@ -169,7 +170,7 @@ function tooltip(i){
  if(i<0){$('cross').innerHTML='';return}
  const {x,t,h}=axis,X=x(steps[i]);
  $('cross').innerHTML='<path d="M'+X+' '+t+'v'+h+'" stroke="#8394a1"/>';
- hint.innerHTML='<strong>约 '+Math.round(steps[i]).toLocaleString()+' 步</strong>'+arms.filter(a=>a.show).map(a=>'<div><span><i class="dot" style="--c:'+a.color+'"></i>'+a.id+'</span><b>'+vtext(value(a.rows[i]))+'</b></div>').join('');
+ hint.innerHTML='<strong>约 '+Math.round(steps[i]).toLocaleString()+' 步</strong>'+arms.filter(a=>a.show).map(a=>'<div><span><i class="dot" style="--c:'+a.color+'"></i>'+a.id+'</span><b>'+(key==='goal_bits'?'上 '+a.rows[i].up+' / 下 '+a.rows[i].down+'　':'')+vtext(value(a.rows[i]))+'</b></div>').join('');
  hint.style.left=Math.max(0,(X+hint.offsetWidth+12>axis.w+axis.l?X-hint.offsetWidth-10:X+10))+'px'
 }
 function table(){
@@ -243,7 +244,7 @@ function inspect(){
    '<div class="mini"><span class="up">上 '+r.up+'</span>　<span class="down">下 '+r.down+'</span>　超时 '+r.timeout+'<br>平均 '+fmt(r.mean_length_17,2)+' 步</div></figure>'+
    '<figure><figcaption>原始动作</figcaption>'+scatter(data,a.color)+'<div class="mini">x 轴 ±'+precision(data[1])+'<br>y 轴 ±'+precision(data[2])+'</div></figure>'+
    '<figure><figcaption>执行方向</figcaption>'+motion(data[0])+'<div class="mini">向上移动 '+pct(r['up_move_'+state])+'<br>含左上和右上</div></figure></div>'+
-   histogram(data)+'<div class="figfoot"><span>目标熵 <b>'+fmt(r.goal_bits)+'</b> bit</span><span>动作熵 <b>'+fmt(r['raw_nats_'+state],2)+'</b> nat</span><span>移动熵 <b>'+fmt(r['move_bits_'+state],2)+'</b> bit</span></div>'
+   histogram(data)+'<div class="row goalshare"><span>成功局终点比例</span><span class="up">上方 '+pct(r.up/(r.up+r.down))+'</span><span class="down">下方 '+pct(r.down/(r.up+r.down))+'</span><a href="index.html#entropy">熵与比例 ↗</a></div><div class="figfoot"><span>目标熵 <b>'+fmt(r.goal_bits)+'</b> bit</span><span>动作熵 <b>'+fmt(r['raw_nats_'+state],2)+'</b> nat</span><span>移动熵 <b>'+fmt(r['move_bits_'+state],2)+'</b> bit</span></div>'
  })
 }
 function download(){
